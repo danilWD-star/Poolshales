@@ -57,10 +57,11 @@ class ScreenCaptureService : Service() {
             .setContentText("Захват экрана активен")
             .build()
 
+        // ВАЖНО: На Android 14+ сначала нужно запустить foreground, потом брать экран
+        startForeground(NOTIF, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+
         val mpm = getSystemService(MediaProjectionManager::class.java)
         projection = mpm.getMediaProjection(rc, data) ?: run { stopSelf(); return }
-
-        startForeground(NOTIF, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
 
         projection?.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() { cleanup(); stopSelf() }
